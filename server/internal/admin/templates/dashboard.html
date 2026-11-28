@@ -1,0 +1,50 @@
+{{define "content"}}
+<h1>运行概览</h1>
+<p class="hint" style="margin-top:0">当前进程：{{.Now}} · 已运行 {{.Uptime}}</p>
+
+<div class="grid">
+  <div class="stat"><div class="label">房间数</div><div class="value">{{.GuildCount}}</div></div>
+  <div class="stat"><div class="label">在线成员</div><div class="value">{{.Members}}</div></div>
+  <div class="stat"><div class="label">堆内存</div><div class="value">{{printf "%.1f" .MemoryMB}} MB</div></div>
+  <div class="stat"><div class="label">进程占用 / 协程</div><div class="value">{{printf "%.1f" .SysMB}} MB · {{.Goroutines}}</div></div>
+</div>
+
+<div class="card">
+  <h2>语音房间（每个房间最多 6 个频道）</h2>
+  {{if .Guilds}}
+  <table>
+    <thead>
+      <tr><th>房间名称</th><th>房间 ID</th><th>频道数</th><th>在线成员</th></tr>
+    </thead>
+    <tbody>
+      {{range .Guilds}}
+      <tr>
+        <td>{{.Name}}</td>
+        <td class="who">{{.ID}}</td>
+        <td><span class="badge">{{.ChannelCount}} / 6</span></td>
+        <td>{{.MemberCount}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <div class="empty">暂无在线房间。客户端创建房间后会实时出现在这里。</div>
+  {{end}}
+</div>
+
+<p class="hint">房间为内存态，最后一名成员离开后自动回收；STUN/TURN 中继与信令共用同一进程。</p>
+
+<div class="card" style="margin-top:18px">
+  <h2>管理页路由</h2>
+  <p class="hint" style="margin-top:0">
+    当前地址：<code>{{.Base}}/</code>。修改后立即生效，旧地址将失效；请把新地址存入浏览器书签。
+    该地址同时写入服务端 ovo.json 的 <code>admin.path</code>，重启后保持不变。
+  </p>
+  {{if .PathError}}<div class="msg error">{{.PathError}}</div>{{end}}
+  <form method="post" action="{{.Base}}/path" class="row" style="gap:10px;flex-wrap:wrap">
+    <input name="path" value="{{.Base}}" style="flex:1;min-width:260px;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(10,11,14,.55);color:var(--text);font-family:inherit;font-size:14px">
+    <button class="btn primary" type="submit">保存路由</button>
+  </form>
+  <p class="hint" style="margin-bottom:0">路径只能包含字母、数字、<code>-</code> 和 <code>_</code>，例如 <code>/ovo-panel</code>。</p>
+</div>
+{{end}}

@@ -1,0 +1,106 @@
+{{define "layout"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OVO 管理后台</title>
+{{if .Refresh}}<meta http-equiv="refresh" content="5">{{end}}
+<style>
+  :root {
+    --bg: #131417;
+    --panel: rgba(32, 34, 40, 0.72);
+    --panel-solid: #202228;
+    --line: rgba(255, 255, 255, 0.08);
+    --text: #e8eaf0;
+    --muted: #8f93a3;
+    --accent: #7c8cf8;
+    --danger: #ff6b6b;
+    --ok: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", system-ui, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 12% -10%, rgba(124, 140, 248, 0.22), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(52, 211, 153, 0.12), transparent 55%),
+      var(--bg);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 28px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: .5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .spacer { flex: 1; }
+  .who { color: var(--muted); font-size: 13px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 48px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 24px;
+    backdrop-filter: blur(16px);
+  }
+  h1 { font-size: 20px; margin: 0 0 6px; font-weight: 600; }
+  h2 { font-size: 15px; margin: 0 0 16px; font-weight: 600; color: var(--muted); letter-spacing: .4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .stat { background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .stat .label { font-size: 12px; color: var(--muted); letter-spacing: .5px; }
+  .stat .value { font-size: 24px; font-weight: 650; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; letter-spacing: .6px; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; min-width: 28px; text-align: center; padding: 2px 9px; border-radius: 999px; background: rgba(124,140,248,.16); color: #aeb8ff; font-size: 12px; }
+  .empty { color: var(--muted); padding: 26px 4px; font-size: 14px; }
+  .btn {
+    display: inline-block; border: 1px solid var(--line); background: rgba(255,255,255,.06);
+    color: var(--text); border-radius: 10px; padding: 9px 16px; font-size: 13px; cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:hover { background: rgba(255,255,255,.11); }
+  .btn.primary { background: var(--accent); border-color: transparent; color: #10131f; font-weight: 600; }
+  .btn.danger { color: var(--danger); }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .auth-card { width: 100%; max-width: 380px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 7px; letter-spacing: .4px; }
+  .field input {
+    width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line);
+    background: rgba(10, 11, 14, .55); color: var(--text); font-size: 14px; font-family: inherit;
+  }
+  .field input:focus { outline: none; border-color: var(--accent); }
+  .msg { padding: 10px 13px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; }
+  .msg.error { background: rgba(255,107,107,.12); color: var(--danger); }
+  .msg.ok { background: rgba(52,211,153,.12); color: var(--ok); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 22px; }
+  .hint { color: var(--muted); font-size: 12px; line-height: 1.7; }
+</style>
+</head>
+<body>
+{{if .Authed}}
+<header>
+  <div class="brand"><span class="dot"></span>OVO 管理后台</div>
+  <span class="spacer"></span>
+  <a class="btn" href="{{.Base}}/password">修改密码</a>
+  <form method="post" action="{{.Base}}/logout" style="margin:0">
+    <button class="btn danger" type="submit">退出登录</button>
+  </form>
+  <span class="who">{{.Username}}</span>
+</header>
+{{end}}
+<main>{{template "content" .}}</main>
+<footer>OVO · 连接你我 · 仅语音的房间服务 · 数据每 5 秒刷新</footer>
+</body>
+</html>
+{{end}}

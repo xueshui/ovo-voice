@@ -1,0 +1,22 @@
+{
+  "httpAddr": ":8126",
+  "dataDir": "data",
+  "publicIp": "203.0.113.10",
+  "turn": {
+    "udpAddr": ":3478",
+    "tcpAddr": ":3478",
+    "port": 3478,
+    "realm": "ovo",
+    "secret": "",
+    "relayPortRange": "40000-40100",
+    "credTtlMinutes": 10
+  },
+  "limits": {
+    "maxRooms": 512,
+    "maxPerRoom": 16
+  },
+  "proxy": {
+    "trustProxy": true,
+    "allowedOrigins": ""
+  }
+}

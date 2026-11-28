@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  服务端以明文 HTTP/WebSocket 直连（ws://IP:8126/ws），因此允许明文流量。
+  若后续接入 TLS，可把 cleartextTrafficPermitted 改为 false 并保留 wss。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- 托盘图标使用 WinForms NotifyIcon，与 WPF 共存 -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>VoxMesh.Client</RootNamespace>
+    <AssemblyName>Ovo.Client</AssemblyName>
+    <Product>OVO</Product>
+    <AssemblyTitle>OVO - 连接你我</AssemblyTitle>
+    <Description>连接你我</Description>
+    <Company>iQOVO</Company>
+    <Authors>iQOVO</Authors>
+    <Copyright>© 2026 iQOVO</Copyright>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <ApplicationIcon>assets\ovo.ico</ApplicationIcon>
+    <!-- 低占用：不生成调试符号；WPF 依赖区域性数据，不能开启 InvariantGlobalization -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- 低占用 GC：工作站模式、关闭并发 GC（不再为后台 GC 线程预留 CPU） -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 托管堆硬上限 512MB：异常增长时尽早回收，避免长时间运行内存持续膨胀 -->
+    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimit" Value="0x20000000" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Concentus" Version="2.2.1" />
+    <PackageReference Include="NAudio" Version="3.3.0" />
+  </ItemGroup>
+
+</Project>

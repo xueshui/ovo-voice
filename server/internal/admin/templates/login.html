@@ -1,0 +1,20 @@
+{{define "content"}}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>管理员登录</h1>
+    <p class="hint" style="margin:0 0 20px">仅用于服务端运维，与客户端语音账号无关。</p>
+    {{if .Message}}<div class="msg error">{{.Message}}</div>{{end}}
+    <form method="post" action="{{.Base}}/login">
+      <div class="field">
+        <label for="username">账号</label>
+        <input id="username" name="username" value="{{.Username}}" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn primary" style="width:100%" type="submit">登录</button>
+    </form>
+  </div>
+</div>
+{{end}}

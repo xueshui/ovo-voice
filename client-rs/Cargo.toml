@@ -1,0 +1,50 @@
+[package]
+name = "ovo-client"
+version = "1.4.0"
+edition = "2021"
+description = "OVO 纯语音房间 Windows 桌面客户端（Rust + egui）"
+
+[dependencies]
+eframe = "0.31"
+egui = "0.31"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+cpal = "0.15"
+audiopus_sys = "0.2"
+socket2 = "0.5"
+rand = "0.8"
+crossbeam-channel = "0.5"
+tungstenite = "0.24"
+ureq = { version = "2.10", default-features = false }
+hmac = "0.12"
+sha1 = "0.10"
+md-5 = "0.10"
+anyhow = "1"
+rfd = "0.15"
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "pcm"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Graphics_Gdi",
+  "Win32_Graphics_Dwm",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Registry",
+  "Win32_System_ProcessStatus",
+  "Win32_System_DataExchange",
+  "Win32_System_Memory",
+  "Win32_System_Threading",
+  "Win32_System_Diagnostics_Debug",
+  "Win32_System_Console",
+  "Win32_Media",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
