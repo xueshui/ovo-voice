@@ -1,0 +1,523 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OVO · 纯语音房间 — 轻量、低延迟的开黑语音</title>
+<meta name="description" content="OVO 是一款专注语音的轻量桌面客户端：P2P 直连优先、TURN 中继兜底，Opus 编码 + AI 降噪，7 MB 单文件，支持自建服务端。">
+<meta name="theme-color" content="#06070b">
+<link rel="icon" href="assets/brand/ovo.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/brand/ovo-256.png">
+<link rel="stylesheet" href="assets/style.css">
+<meta property="og:title" content="OVO · 纯语音房间">
+<meta property="og:description" content="7 MB 的轻量语音客户端，P2P 直连优先，弱网自动中继，支持自建服务端。">
+<meta property="og:image" content="assets/screens/voice-stage.png">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <img src="assets/brand/ovo-256.png" alt="OVO">
+      <span>OVO</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features">功能</a>
+      <a href="#connect">连接</a>
+      <a href="#screens">界面</a>
+      <a href="#download">下载</a>
+      <a href="#deploy">自建服务端</a>
+    </nav>
+    <div class="nav-cta">
+      <span class="nav-version">v1.4.0</span>
+      <a class="btn btn-primary btn-sm" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        下载客户端
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero" style="padding-bottom:0">
+    <div class="wrap">
+      <div class="eyebrow"><span class="dot"></span> v1.4.0 · Windows 桌面客户端已发布</div>
+      <h1 class="hero-title">一句就懂，<span class="grad">纯粹语音</span>。</h1>
+      <p class="hero-sub">
+        OVO 是只属于声音的语音房间。7 MB 的轻量客户端，P2P 打洞直连优先，弱网自动切换 TURN 中继；
+        Opus 编码与 AI 降噪把每一句话都清楚送到对面。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://silver.yukaidi.com/s/Jg7wtz" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          下载 Windows 客户端 · 7.04 MB
+        </a>
+        <a class="btn btn-ghost" href="#deploy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
+          自建服务端
+        </a>
+      </div>
+      <div class="hero-meta">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Windows 10 / 11 x64</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>单文件免安装</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>内置连接诊断</span>
+      </div>
+
+      <div class="hero-shot">
+        <div class="float-chip tl"><span class="pulse"></span> P2P · UDP 直连</div>
+        <div class="float-chip br"><span class="pulse"></span> Opus · 96 kbps 高保真</div>
+        <div class="shot-frame">
+          <img src="assets/screens/voice-stage.png" alt="OVO 语音房间界面：频道内四名成员，说话者头像高亮" width="1180" height="760">
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="stats reveal">
+        <div class="stat"><b>7 MB</b><span>客户端体积</span></div>
+        <div class="stat"><b>&lt; 200 ms</b><span>端到端延迟目标</span></div>
+        <div class="stat"><b>16 人</b><span>单频道同时在线</span></div>
+        <div class="stat"><b>6 个</b><span>每个房间的语音频道</span></div>
+        <div class="stat"><b>96 kbps</b><span>高保真语音码率</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能 -->
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">FEATURES</div>
+        <h2>为「一直开着」的语音而设计</h2>
+        <p>没有文字、没有图片、没有信息流。OVO 把资源和注意力都留给声音本身：连得快、听得清、占得少。</p>
+      </div>
+
+      <div class="bento">
+        <article class="card span3 reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="m6.6 7.4 3.2 2.8M17.4 7.4l-3.2 2.8M6.6 16.6l3.2-2.8M17.4 16.6l-3.2-2.8"/></svg></div>
+          <h3>P2P 直连优先，不绕远路</h3>
+          <p>通过 STUN 探测与 UDP 打洞建立成员之间的网状连接，音频点对点直达，不占服务器带宽，也不多一跳延迟。打洞失败时才自动回落到 TURN 中继。</p>
+          <div class="tags"><span class="tag">UDP Hole Punching</span><span class="tag">STUN</span><span class="tag">IPv4 / IPv6</span></div>
+        </article>
+
+        <article class="card span3 reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-6 3 12 3-9 2 3h5"/></svg></div>
+          <h3>弱网自适应，掉包不断音</h3>
+          <p>Opus 内联 FEC、NACK 重传、抖动缓冲与 PLC 丢包补偿层层兜底；码率在 96 / 32 / 24 / 16 / 12 kbps 之间按每个接收端独立调整，网络恢复后自动升回高保真。</p>
+          <div class="tags"><span class="tag">FEC</span><span class="tag">NACK</span><span class="tag">Jitter Buffer</span><span class="tag">PLC</span></div>
+        </article>
+
+        <article class="card span2 reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></div>
+          <h3>AI 降噪</h3>
+          <p>内置 RNNoise，纯 CPU 运行。键盘声、风扇声与房间底噪一键压掉，提供轻度 / 标准 / 强力三档。</p>
+        </article>
+
+        <article class="card span2 reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4" height="7" rx="1.6"/><rect x="17.5" y="13" width="4" height="7" rx="1.6"/></svg></div>
+          <h3>高保真语音</h3>
+          <p>48 kHz 采样、最高 96 kbps，可开启立体声。满员或弱网时自动回落标准模式，并在界面提示。</p>
+        </article>
+
+        <article class="card span2 reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 21h8"/><path d="M8 9h3M8 12h6"/></svg></div>
+          <h3>桌面悬浮窗</h3>
+          <p>完全透明的悬浮层，只显示正在说话的人：头像与昵称竖排排列，说话时高亮，不挡鼠标、不打扰操作。</p>
+        </article>
+
+        <article class="card span2 reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="19" cy="17" r="2.6"/><path d="m21 19 2 2"/></svg></div>
+          <h3>6 位房间号即入口</h3>
+          <p>在顶栏输入房间号就地检索，回车直接加入。房主可设置 4–32 位房间密码，支持房间头图与自定义头像。</p>
+        </article>
+
+        <article class="card span2 reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
+          <h3>轻量常驻</h3>
+          <p>Rust + egui 原生渲染，无浏览器内核。空闲时 CPU 接近 0，托盘常驻随叫随到，关闭按钮可配置为最小化到托盘。</p>
+        </article>
+
+        <article class="card span2 reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></div>
+          <h3>服务端自己说了算</h3>
+          <p>单个 Go 二进制同时提供信令、STUN/TURN 与网页管理后台，数据全部落在本地 data/ 目录，不依赖外部数据库。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 连接方式 -->
+  <section id="connect">
+    <div class="wrap">
+      <div class="connect">
+        <div class="reveal">
+          <div class="section-tag">CONNECTION</div>
+          <h2>直连优先，中继兜底</h2>
+          <p class="lead">每次进入频道都会先尝试点对点连接。只有实在打不通的网络，才走服务器中继。当前用的是哪一种，成员卡片上会实时标出来。</p>
+
+          <div class="mode-list">
+            <div class="mode">
+              <span class="badge">直连</span>
+              <div><b>P2P · UDP 打洞</b><span class="d">音频直接在成员之间传输，延迟最低，也不消耗服务器流量。</span></div>
+            </div>
+            <div class="mode">
+              <span class="badge udp">中继 UDP</span>
+              <div><b>TURN over UDP</b><span class="d">对称 NAT 或防火墙环境下自动回落，保持低延迟与语音质量。</span></div>
+            </div>
+            <div class="mode">
+              <span class="badge tcp">中继 TCP</span>
+              <div><b>TURN over TCP</b><span class="d">UDP 完全不可用时最后兜底，保证仍然连得上、听得见。</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mesh reveal" aria-hidden="true">
+          <svg viewBox="0 0 420 386">
+            <defs>
+              <radialGradient id="nodeFill" cx="35%" cy="30%" r="80%">
+                <stop offset="0%" stop-color="#a5a1ff"/>
+                <stop offset="100%" stop-color="#4f46e5"/>
+              </radialGradient>
+              <radialGradient id="turnFill" cx="35%" cy="30%" r="80%">
+                <stop offset="0%" stop-color="#fcd34d"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </radialGradient>
+            </defs>
+
+            <circle class="mesh-line direct" cx="210" cy="193" r="128" fill="none"/>
+            <circle class="halo" cx="210" cy="193" r="60"/>
+
+            <line class="mesh-line direct" x1="210" y1="86" x2="85" y2="193"/>
+            <line class="mesh-line direct" x1="210" y1="86" x2="335" y2="193"/>
+            <line class="mesh-line direct" x1="85" y1="193" x2="148" y2="305"/>
+            <line class="mesh-line direct" x1="335" y1="193" x2="272" y2="305"/>
+            <line class="mesh-line direct" x1="148" y1="305" x2="272" y2="305"/>
+            <line class="mesh-line turn" x1="210" y1="86" x2="210" y2="193"/>
+            <line class="mesh-line turn" x1="210" y1="193" x2="272" y2="305"/>
+
+            <g>
+              <circle cx="210" cy="193" r="30" fill="rgba(17,19,28,.9)" stroke="rgba(139,130,255,.6)"/>
+              <circle cx="210" cy="193" r="13" fill="url(#turnFill)" opacity=".9"/>
+              <text x="210" y="240" text-anchor="middle" style="fill:#fcd34d">TURN 中继</text>
+            </g>
+
+            <g>
+              <circle cx="210" cy="86" r="22" fill="url(#nodeFill)"/>
+              <text x="210" y="52" text-anchor="middle">你</text>
+            </g>
+            <g>
+              <circle cx="85" cy="193" r="19" fill="url(#nodeFill)" opacity=".9"/>
+              <text x="85" y="166" text-anchor="middle">成员 A</text>
+            </g>
+            <g>
+              <circle cx="335" cy="193" r="19" fill="url(#nodeFill)" opacity=".9"/>
+              <text x="335" y="166" text-anchor="middle">成员 B</text>
+            </g>
+            <g>
+              <circle cx="148" cy="305" r="19" fill="url(#nodeFill)" opacity=".9"/>
+              <text x="148" y="340" text-anchor="middle">成员 C</text>
+            </g>
+            <g>
+              <circle cx="272" cy="305" r="19" fill="url(#nodeFill)" opacity=".9"/>
+              <text x="272" y="340" text-anchor="middle">成员 D</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 界面 -->
+  <section id="screens">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">INTERFACE</div>
+        <h2>一眼看清谁在说话</h2>
+        <p>左侧房间与频道，中间语音舞台，底部是本次通话的实时状态。所有操作都在一屏之内。</p>
+      </div>
+
+      <div class="gallery reveal">
+        <div>
+          <div class="gallery-stage">
+            <img id="stage-img" src="assets/screens/voice-stage.png" alt="OVO 语音舞台界面" width="1180" height="760">
+          </div>
+          <div class="gallery-caption">
+            <b id="stage-title">语音舞台</b>
+            <span id="stage-desc">频道内成员与说话高亮，左下角同步显示连接状态</span>
+          </div>
+        </div>
+        <div class="thumbs" role="tablist" aria-label="界面截图">
+          <button class="thumb active" data-img="assets/screens/voice-stage.png" data-title="语音舞台" data-desc="频道内成员与说话高亮，左下角同步显示连接状态">
+            <img src="assets/screens/voice-stage.png" alt=""><span>语音舞台<br>成员 · 说话高亮</span>
+          </button>
+          <button class="thumb" data-img="assets/screens/settings-account.png" data-title="账号设置" data-desc="头像、昵称、登录状态与自动登录开关">
+            <img src="assets/screens/settings-account.png" alt=""><span>设置 · 账号<br>头像与昵称</span>
+          </button>
+          <button class="thumb" data-img="assets/screens/settings-interface.png" data-title="界面设置" data-desc="内置渐变背景与本地图片背景，关闭按钮行为可配置">
+            <img src="assets/screens/settings-interface.png" alt=""><span>设置 · 界面<br>背景与窗口</span>
+          </button>
+          <button class="thumb" data-img="assets/screens/login.png" data-title="登录 / 注册" data-desc="账号密码登录，支持自动登录与本地头像上传">
+            <img src="assets/screens/login.png" alt=""><span>登录 / 注册<br>自动登录</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section id="download">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">DOWNLOAD</div>
+        <h2>下载 OVO</h2>
+        <p>客户端用于加入语音房间；服务端提供信令、STUN/TURN 与网页管理后台，可自行部署在 Windows 或 Linux。</p>
+      </div>
+
+      <div class="download-grid">
+        <article class="dl-card primary reveal">
+          <div class="dl-head">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+            <h3>Windows 客户端<small>Windows 10 / 11 · x64 · 免安装</small></h3>
+          </div>
+          <div class="dl-meta">
+            <span class="tag">v1.4.0</span><span class="tag">7.04 MB</span><span class="tag">单文件</span>
+          </div>
+          <a class="btn btn-primary" href="https://silver.yukaidi.com/s/Jg7wtz" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            下载 ovo-client.exe
+          </a>
+          <div class="dl-file">
+            <span class="sha" title="BFD242B9D3DA78D61A5BDB927D6F3CFA40210153D21F62BF029421A8A3BDD6F8">SHA256 BFD242B9D3DA78D6…</span>
+            <button class="copy" data-copy="BFD242B9D3DA78D61A5BDB927D6F3CFA40210153D21F62BF029421A8A3BDD6F8">复制完整</button>
+          </div>
+        </article>
+
+        <article class="dl-card reveal">
+          <div class="dl-head">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></div>
+            <h3>服务端 · Windows<small>ovo-server.exe · 内置管理后台</small></h3>
+          </div>
+          <div class="dl-meta"><span class="tag">10.62 MB</span><span class="tag">x64</span><span class="tag">单文件</span></div>
+          <a class="btn btn-ghost" href="https://silver.yukaidi.com/s/V79Ohl" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            下载 ovo-server.exe
+          </a>
+          <div class="dl-file">
+            <span class="sha" title="6C08DCD4D3BD943D63CC90962BB273FA93C17DCD64D635F265734ACCB5B39AE7">SHA256 6C08DCD4D3BD943D…</span>
+            <button class="copy" data-copy="6C08DCD4D3BD943D63CC90962BB273FA93C17DCD64D635F265734ACCB5B39AE7">复制完整</button>
+          </div>
+        </article>
+
+        <article class="dl-card reveal">
+          <div class="dl-head">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 9h8M8 13h5"/></svg></div>
+            <h3>服务端 · Linux amd64<small>x86_64 云服务器 · 静态编译</small></h3>
+          </div>
+          <div class="dl-meta"><span class="tag">10.31 MB</span><span class="tag">amd64</span><span class="tag">无外部依赖</span></div>
+          <a class="btn btn-ghost" href="https://silver.yukaidi.com/s/V79Ohl" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            下载 ovo-server-linux-amd64
+          </a>
+          <div class="dl-file">
+            <span class="sha" title="adea2ecc37bcd5b8aa78e252c753133ab8d9cdc5e76f4719bfc144154f5fb4a5">SHA256 adea2ecc37bcd5b8…</span>
+            <button class="copy" data-copy="adea2ecc37bcd5b8aa78e252c753133ab8d9cdc5e76f4719bfc144154f5fb4a5">复制完整</button>
+          </div>
+        </article>
+
+        <article class="dl-card reveal">
+          <div class="dl-head">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 9h8M8 13h5"/></svg></div>
+            <h3>服务端 · Linux arm64<small>ARM64 · 鲲鹏 / 轻量云主机</small></h3>
+          </div>
+          <div class="dl-meta"><span class="tag">9.63 MB</span><span class="tag">arm64</span><span class="tag">无外部依赖</span></div>
+          <a class="btn btn-ghost" href="https://silver.yukaidi.com/s/V79Ohl" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            下载 ovo-server-linux-arm64
+          </a>
+          <div class="dl-file">
+            <span class="sha" title="17218aa682adc4dd429e3a00fa4c74f138e468c688de8717da907e4adb799fa8">SHA256 17218aa682adc4dd…</span>
+            <button class="copy" data-copy="17218aa682adc4dd429e3a00fa4c74f138e468c688de8717da907e4adb799fa8">复制完整</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="extras reveal">
+        <span>附带文件：</span>
+        <a href="https://silver.yukaidi.com/s/V79Ohl" target="_blank" rel="noopener">ovo.example.json</a>
+        <a href="https://silver.yukaidi.com/s/V79Ohl" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+        <span style="color:var(--dimmer)">· 全部校验和可用 <code style="font-family:var(--mono)">certutil -hashfile 文件名 SHA256</code> 核对</span>
+      </div>
+      <p class="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+        <span>客户端目前为未签名版本，首次运行时 Windows SmartScreen 可能提示风险，可点击「更多信息 → 仍要运行」。若下载后校验和不一致，请勿运行并重新下载。</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 自建服务端 -->
+  <section id="deploy">
+    <div class="wrap">
+      <div class="deploy reveal">
+        <div class="deploy-grid">
+          <div>
+            <div class="section-tag">SELF-HOSTING</div>
+            <h2>用自己的服务器，<br>开自己的房间</h2>
+            <p style="color:var(--dim);font-size:15px;margin:14px 0 0">
+              服务端是单个可执行文件，内置信令、STUN/TURN 与管理后台。配置只读取同目录的
+              <code style="font-family:var(--mono);color:#c7c9ff">ovo.json</code>，首次启动会自动生成数据目录与管理员账号。
+            </p>
+
+            <ol class="steps">
+              <li>
+                <b>准备文件</b>
+                <p>下载对应平台的服务端与 <code style="font-family:var(--mono)">ovo.example.json</code>，放到同一目录，并把示例配置复制为 <code style="font-family:var(--mono)">ovo.json</code>。</p>
+              </li>
+              <li>
+                <b>公网地址可留空</b>
+                <p><code style="font-family:var(--mono)">publicIp</code> 留空时，服务端会自动探测本机出口的公网 IPv4 / IPv6 并下发；有固定公网地址时再手动填写，双栈用英文逗号分隔。</p>
+              </li>
+              <li>
+                <b>启动并放行端口</b>
+                <p>直接运行服务端（无需任何命令行参数）。对外端口由 <code style="font-family:var(--mono)">ovo.json</code> 的 <code style="font-family:var(--mono)">httpAddr</code> 决定，下表以默认示例 81 说明；改成其他端口时，防火墙 / 安全组放行和访问地址要同步替换。根路径不再自动跳转，后台地址为 <code style="font-family:var(--mono)">http://服务器IP:&lt;httpAddr端口&gt;/admin/</code>，路由可在 <code style="font-family:var(--mono)">admin.path</code> 或后台概览页修改；首次登录后立即修改默认密码。</p>
+              </li>
+              <li>
+                <b>客户端填写地址</b>
+                <p>在客户端「设置 → 系统 → 服务器地址」直接填 <code style="font-family:var(--mono)">服务器IP:端口</code>（IPv6 用方括号，如 <code style="font-family:var(--mono)">[2409:…]:81</code>）即可，客户端会自动补全 <code style="font-family:var(--mono)">ws://</code> 与 <code style="font-family:var(--mono)">/ws</code>；也接受完整的 <code style="font-family:var(--mono)">ws://…/ws</code> 或 <code style="font-family:var(--mono)">http://…</code> 写法。连接失败时也会弹窗提示填写，TURN 端口与中继范围由服务端下发。</p>
+              </li>
+            </ol>
+
+            <div class="docs-row">
+              <a class="btn btn-ghost btn-sm" href="docs/view.html?file=DEPLOY-WINDOWS.md">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
+                Windows 部署文档
+              </a>
+              <a class="btn btn-ghost btn-sm" href="docs/view.html?file=DEPLOY-BAOTA.md">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
+                宝塔 / Linux 部署文档
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <div class="code"><span class="c">// ovo.json（与可执行文件同目录；httpAddr 端口可自定义，publicIp 留空 = 自动探测公网 IPv4/IPv6）</span>
+{
+  <span class="k">"httpAddr"</span>: <span class="s">":81"</span>,
+  <span class="k">"dataDir"</span>: <span class="s">"data"</span>,
+  <span class="k">"publicIp"</span>: <span class="s">""</span>,
+  <span class="k">"turn"</span>: {
+    <span class="k">"udpAddr"</span>: <span class="s">":3478"</span>,
+    <span class="k">"tcpAddr"</span>: <span class="s">":3478"</span>,
+    <span class="k">"relayPortRange"</span>: <span class="s">"40000-40100"</span>,
+    <span class="k">"credTtlMinutes"</span>: <span class="n">10</span>
+  },
+  <span class="k">"limits"</span>: { <span class="k">"maxRooms"</span>: <span class="n">512</span>, <span class="k">"maxPerRoom"</span>: <span class="n">16</span> },
+  <span class="k">"admin"</span>: { <span class="k">"path"</span>: <span class="s">"/admin"</span>, <span class="k">"username"</span>: <span class="s">"iqovocn"</span> }
+}</div>
+
+            <table class="ports">
+              <thead><tr><th>端口</th><th>协议</th><th>用途</th></tr></thead>
+              <tbody>
+                <tr><td><code>81</code> <span style="color:var(--dimmer)">默认</span></td><td>TCP</td><td>HTTP / WebSocket / 管理后台，端口取 <code>httpAddr</code></td></tr>
+                <tr><td><code>3478</code></td><td>UDP</td><td>STUN / TURN 媒体中继</td></tr>
+                <tr><td><code>3478</code></td><td>TCP</td><td>TURN over TCP 兜底</td></tr>
+                <tr><td><code>40000-40100</code></td><td>UDP</td><td>TURN 中继端口范围</td></tr>
+              </tbody>
+            </table>
+            <p style="margin:10px 0 0;font-size:12.5px;color:var(--dimmer)">上表为默认示例。修改 <code>httpAddr</code> 或 TURN 端口后，防火墙与安全组需同步放行，客户端地址也按新端口填写。</p>
+
+            <div class="code" style="margin-top:18px"><span class="c"># Linux 启动</span>
+chmod +x ovo-server-linux-amd64
+./ovo-server-linux-amd64
+
+<span class="c"># 后台地址（端口取 httpAddr，示例 81；路由默认 /admin）</span>
+http://&lt;服务器IP&gt;:&lt;端口&gt;/admin/
+
+<span class="c"># 客户端服务器地址（直接填 IP:端口，会自动补全 ws:// 与 /ws）</span>
+&lt;服务器IP&gt;:&lt;端口&gt;   <span class="c"># 示例：203.0.113.10:81 或 [2409:…]:81</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">FAQ</div>
+        <h2>常见问题</h2>
+      </div>
+      <div class="faq reveal">
+        <details class="qa">
+          <summary>语音一定要经过服务器吗？</summary>
+          <p>不。OVO 会先尝试成员之间的 UDP 打洞直连，成功时音频点对点传输；只有直连失败才回落到 TURN 中继。每个成员卡片上会标注当前是直连、UDP 中继还是 TCP 中继。</p>
+        </details>
+        <details class="qa">
+          <summary>一个人大约占用多少带宽？</summary>
+          <p>标准模式按网络状况在 12–32 kbps 之间浮动，高保真模式最高约 96 kbps（可开立体声）。每个接收端独立选档，弱网自动降档，恢复后自动升回。</p>
+        </details>
+        <details class="qa">
+          <summary>支持 IPv6 吗？</summary>
+          <p>支持。服务端默认双栈监听，<code>publicIp</code> 留空会自动探测公网 IPv4 / IPv6，也可手动填写或两者并存；客户端直接填 <code>[IPv6地址]:&lt;端口&gt;</code>（方括号必填，端口与 <code>httpAddr</code> 一致，示例 81）即可连接。</p>
+        </details>
+        <details class="qa">
+          <summary>端口可以自定义吗？</summary>
+          <p>可以。信令 / WebSocket / 后台的 TCP 端口由 <code>ovo.json</code> 的 <code>httpAddr</code> 决定（示例 81），TURN 端口与中继范围在 <code>turn</code> 段配置。改完后把防火墙与安全组、客户端填写的地址、后台访问地址同步换成新端口即可；TURN 端口会由 <code>/api/runtime</code> 自动下发给客户端。</p>
+        </details>
+        <details class="qa">
+          <summary>publicIp 必须手动填写吗？</summary>
+          <p>不必。留空时服务端会自动探测本机出口的公网 IPv4 与 IPv6，并下发给客户端；有固定公网地址时再手动填写，双栈用英文逗号分隔即可。</p>
+        </details>
+        <details class="qa">
+          <summary>服务器最低需要什么配置？</summary>
+          <p>信令与 TURN 都很轻，1 核 512 MB 即可起步。需要公网 IP，并按文档放行与 <code>httpAddr</code> 一致的 TCP 端口（示例 81）、UDP/TCP 3478 与 TURN 中继 UDP 范围；中继端口数量按并发语音路数预留。</p>
+        </details>
+        <details class="qa">
+          <summary>客户端怎么填写服务器地址？</summary>
+          <p>客户端内置默认服务器地址，可在「设置 → 系统 → 服务器地址」直接填 <code>服务器IP:端口</code>（IPv6 用方括号），会自动补全 <code>ws://</code> 与 <code>/ws</code>；也接受完整 <code>ws://…/ws</code> 或 <code>http://…</code> 写法。连接失败时也会弹窗提示填写。TURN 端口与中继范围连上后由服务端通过 <code>/api/runtime</code> 下发，客户端无需配置。</p>
+        </details>
+        <details class="qa">
+          <summary>管理后台地址是什么？</summary>
+          <p>在浏览器手动访问 <code>http://服务器IP:&lt;端口&gt;/admin/</code>（IPv6 用 <code>http://[地址]:&lt;端口&gt;/admin/</code>），端口与 <code>httpAddr</code> 一致，示例 81。默认路由为 <code>/admin</code>，可在 <code>ovo.json</code> 的 <code>admin.path</code> 或后台概览页修改；根路径不再自动跳转。首次启动会自动生成管理员账号，登录后请立即修改默认密码。</p>
+        </details>
+        <details class="qa">
+          <summary>数据存在哪里？需要数据库吗？</summary>
+          <p>不需要外部数据库。账号、房间、头像与头图都保存在服务端 <code>data/</code> 目录下的 JSON 文件与图片目录中，直接备份整个目录即可迁移。</p>
+        </details>
+        <details class="qa">
+          <summary>客户端提示未知发布者怎么办？</summary>
+          <p>当前客户端未做代码签名，Windows SmartScreen 可能拦截。确认文件 SHA256 与页面一致后，点击「更多信息 → 仍要运行」即可。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#top">
+        <img src="assets/brand/ovo-256.png" alt="OVO">
+        <span>OVO</span>
+      </a>
+      <div class="foot-links">
+        <a href="#features">功能</a>
+        <a href="#screens">界面</a>
+        <a href="#download">下载</a>
+        <a href="#deploy">自建服务端</a>
+        <a href="docs/view.html?file=DEPLOY-WINDOWS.md">部署文档</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>OVO · 纯语音房间。客户端 v1.4.0 · 服务端单文件部署。</span>
+      <span>© 2026 OVO</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
