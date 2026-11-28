@@ -58,6 +58,20 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: client-rs -> target
+      - name: Patch libopus CMake policy for CMake 4
+        shell: pwsh
+        run: |
+          cargo fetch --locked
+          $root = Join-Path $env:USERPROFILE ".cargo\registry\src"
+          $files = Get-ChildItem -Path (Join-Path $root "*\audiopus_sys-*\opus\CMakeLists.txt") -ErrorAction SilentlyContinue
+          if (-not $files) { throw "audiopus_sys 的 opus/CMakeLists.txt 未找到" }
+          foreach ($file in $files) {
+            $text = Get-Content -LiteralPath $file.FullName -Raw
+            $patched = [regex]::Replace($text, 'cmake_minimum_required\s*\([^)]*\)', 'cmake_minimum_required(VERSION 3.5)')
+            if ($patched -eq $text) { throw "未匹配到 cmake_minimum_required: $($file.FullName)" }
+            [IO.File]::WriteAllText($file.FullName, $patched)
+            Write-Host "patched $($file.FullName)"
+          }
       - name: Build release
         run: cargo build --release --locked
       - name: Embed icon
