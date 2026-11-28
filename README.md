@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/xueshui/ovo-voice/releases/latest"><img src="https://img.shields.io/github/v/release/xueshui/ovo-voice" alt="Release" /></a>
     <a href="https://github.com/xueshui/ovo-voice/actions/workflows/release.yml"><img src="https://github.com/xueshui/ovo-voice/actions/workflows/release.yml/badge.svg" alt="Release workflow" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache-2.0" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" /></a>
   </p>
 </div>
 
@@ -104,7 +104,7 @@ cargo build --release
 
 ## 开源协议
 
-本项目采用 [Apache License 2.0](LICENSE) 开源。
+本项目采用 [MIT License](LICENSE) 开源。
 
-你可以自由使用、修改、分发本项目（包括商业用途），但需要保留版权与许可声明，并在修改过的文件中注明变更；同时，本协议包含明确的专利授权条款。完整条款请阅读 [LICENSE](LICENSE) 文件。
+你可以自由使用、复制、修改、合并、发布、分发、再许可和/或销售本软件，唯一要求是：在所有副本或软件的实质部分中保留版权声明与许可文本，即**需要署名**。软件按「原样」提供，不附带任何明示或暗示的担保。完整条款请阅读 [LICENSE](LICENSE) 文件。
 
