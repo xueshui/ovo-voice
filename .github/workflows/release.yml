@@ -1,0 +1,95 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  server:
+    name: Server ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+            asset: ovo-server-linux-amd64
+          - goos: linux
+            goarch: arm64
+            asset: ovo-server-linux-arm64
+          - goos: windows
+            goarch: amd64
+            asset: ovo-server-windows-amd64.exe
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Build
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: go build -trimpath -ldflags "-s -w" -o "../build/${{ matrix.asset }}" ./cmd/ovo-server
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: build/${{ matrix.asset }}
+          if-no-files-found: error
+
+  client:
+    name: Windows client
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: client-rs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: client-rs -> target
+      - name: Build release
+        run: cargo build --release --locked
+      - name: Embed icon
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/set-exe-icon.ps1 -ExePath target/release/ovo-client.exe
+      - name: Stage asset
+        run: |
+          New-Item -ItemType Directory -Force -Path ../build | Out-Null
+          Copy-Item target/release/ovo-client.exe ../build/ovo-client.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ovo-client
+          path: build/ovo-client.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [server, client]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Copy example config
+        run: cp server/ovo.example.json release/ovo.example.json
+      - name: Write checksums
+        working-directory: release
+        run: sha256sum ovo-* > SHA256SUMS.txt
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true
