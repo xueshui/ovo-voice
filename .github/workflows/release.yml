@@ -29,8 +29,8 @@ jobs:
       run:
         working-directory: server
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
@@ -40,7 +40,7 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: "0"
         run: go build -trimpath -ldflags "-s -w" -o "../build/${{ matrix.asset }}" ./cmd/ovo-server
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset }}
           path: build/${{ matrix.asset }}
@@ -53,7 +53,7 @@ jobs:
       run:
         working-directory: client-rs
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -80,7 +80,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path ../build | Out-Null
           Copy-Item target/release/ovo-client.exe ../build/ovo-client.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ovo-client
           path: build/ovo-client.exe
@@ -91,8 +91,8 @@ jobs:
     needs: [server, client]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v8
         with:
           path: release
           merge-multiple: true
@@ -102,7 +102,7 @@ jobs:
         working-directory: release
         run: sha256sum ovo-* > SHA256SUMS.txt
       - name: Create release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: release/*
           generate_release_notes: true
