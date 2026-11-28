@@ -53,7 +53,7 @@ OVO 是一款专注语音的房间软件：没有文字、没有图片，只有�
 | [ovo-server-linux-amd64](https://github.com/xueshui/ovo-voice/releases/latest/download/ovo-server-linux-amd64) | 服务端 Linux amd64 |
 | [ovo-server-linux-arm64](https://github.com/xueshui/ovo-voice/releases/latest/download/ovo-server-linux-arm64) | 服务端 Linux arm64 |
 | [ovo.example.json](https://github.com/xueshui/ovo-voice/releases/latest/download/ovo.example.json) | 服务端配置示例 |
-| [SHA256SUMS.txt](https://github.com/xueshui/ovo-voice/releases/latest/download/SHA256SUMS.txt) | 全部附件的 SHA256 校验值 |
+| [SHA256SUMS.txt](https://github.com/xueshui/ovo-voice/releases/latest/download/SHA256SUMS.txt) | 可执行文件的 SHA256 校验值 |
 
 > 推送 `v*` 标签会触发 GitHub Actions 自动编译 Windows 客户端与三平台服务端，并生成 Releases 附件。
 
