@@ -67,6 +67,10 @@ struct Peer {
     pings: HashMap<u64, Instant>,
     candidates_sent: bool,
     locally_muted: bool,
+    /// 成员单独音量（手动滑条，0.0 ~ 2.0）
+    member_gain: f32,
+    /// 音量均衡的自动增益（关闭时为 1.0）
+    auto_gain: f32,
     mode: String,
     last_level: f32,
     last_audio_at: Instant,
@@ -108,6 +112,8 @@ impl Peer {
             pings: HashMap::new(),
             candidates_sent: false,
             locally_muted: false,
+            member_gain: 1.0,
+            auto_gain: 1.0,
             mode: "协商中".to_string(),
             last_level: 0.0,
             last_audio_at: now,
@@ -136,6 +142,10 @@ struct Shared {
     muted: AtomicBool,
     deafened: AtomicBool,
     high_fidelity: AtomicBool,
+    /// 音量均衡：开启后按各成员实际电平自动补偿音量
+    equalize: AtomicBool,
+    /// 成员单独音量（成员 ID → 增益），新对端建立时自动套用
+    peer_gains: Mutex<HashMap<String, f32>>,
     stop: Arc<AtomicBool>,
     capture: Mutex<Option<Capture>>,
     playback: Mutex<Option<Playback>>,
@@ -305,6 +315,15 @@ impl Shared {
             guard.tier_changed = Instant::now();
             guard.bad_ticks = 0;
             guard.good_ticks = 0;
+            // 套用已保存的成员单独音量
+            guard.member_gain = self
+                .peer_gains
+                .lock()
+                .unwrap()
+                .get(id)
+                .copied()
+                .unwrap_or(1.0)
+                .clamp(0.0, 2.0);
         }
         self.send_candidates(id, false);
         self.punch_peer(&peer);
@@ -985,6 +1004,8 @@ pub fn start(
         noise_level: AtomicU32::new(cfg.noise_level as u32),
         mic_gain: AtomicU32::new(cfg.mic_volume.clamp(0.0, 2.0).to_bits()),
         playback_gain: AtomicU32::new(cfg.playback_volume.clamp(0.0, 2.0).to_bits()),
+        equalize: AtomicBool::new(cfg.equalize),
+        peer_gains: Mutex::new(HashMap::new()),
         wav_input: Mutex::new(cfg.input_wav.as_deref().and_then(|path| {
             crate::audio::wav::read_wav_48k_mono(std::path::Path::new(path))
                 .ok()
@@ -1293,8 +1314,25 @@ fn mix_frame(shared: &Arc<Shared>) -> Vec<f32> {
         if blocked {
             continue;
         }
+        // 成员单独音量 + 音量均衡自动增益
+        let mut gain = guard.member_gain.clamp(0.0, 2.0);
+        if shared.equalize.load(Ordering::Relaxed) {
+            if rms > 0.01 {
+                // 目标电平约 -24 dBFS；每帧缓慢逼近，避免音量跳变
+                let target = 0.063;
+                let desired = (target / rms).clamp(0.3, 2.2);
+                guard.auto_gain += (desired - guard.auto_gain) * 0.08;
+            } else {
+                // 静音时缓慢回落到 1.0，避免下一句开头过冲
+                guard.auto_gain += (1.0 - guard.auto_gain) * 0.01;
+            }
+            guard.auto_gain = guard.auto_gain.clamp(0.3, 2.2);
+            gain *= guard.auto_gain;
+        } else if (guard.auto_gain - 1.0).abs() > 0.001 {
+            guard.auto_gain = 1.0;
+        }
         for index in 0..FRAME_SAMPLES {
-            out[index] += frame[index] as f32 / 32768.0;
+            out[index] += frame[index] as f32 / 32768.0 * gain;
         }
     }
     for value in out.iter_mut() {
@@ -1757,6 +1795,26 @@ fn control_loop(shared: Arc<Shared>, rx: Receiver<MediaCmd>) {
                     *shared.speaker_device.lock().unwrap() = speaker.clone();
                     let buffer = shared.buffer_ms.load(Ordering::Relaxed);
                     shared.start_audio(&mic, &speaker, buffer);
+                }
+                MediaCmd::SetPeerGain(peer, gain) => {
+                    let clamped = gain.clamp(0.0, 2.0);
+                    shared
+                        .peer_gains
+                        .lock()
+                        .unwrap()
+                        .insert(peer.clone(), clamped);
+                    if let Some(handle) = shared.peer_for_id(&peer) {
+                        handle.lock().unwrap().member_gain = clamped;
+                    }
+                }
+                MediaCmd::SetEqualize(enabled) => {
+                    shared.equalize.store(enabled, Ordering::Relaxed);
+                    if !enabled {
+                        // 关闭均衡时立即恢复手动音量
+                        for peer in shared.peers.lock().unwrap().values() {
+                            peer.lock().unwrap().auto_gain = 1.0;
+                        }
+                    }
                 }
                 MediaCmd::Stop => break,
             },

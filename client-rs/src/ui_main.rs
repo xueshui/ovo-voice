@@ -843,17 +843,19 @@ impl App {
         let grid = body.shrink2(Vec2::new(22.0, 16.0));
         let cols = (((grid.width() + 14.0) / 236.0).floor() as usize).max(1);
         let mut menu: Option<(String, Pos2)> = None;
+        let mut pending_volumes: Vec<(String, f32)> = Vec::new();
+        let mut save_volume = false;
         for (index, card) in cards.iter().enumerate() {
             let col = index % cols;
             let row = index / cols;
             let pos = Pos2::new(
                 grid.left() + col as f32 * 236.0,
-                grid.top() + row as f32 * 128.0,
+                grid.top() + row as f32 * 162.0,
             );
-            if pos.y + 116.0 > grid.bottom() {
+            if pos.y + 150.0 > grid.bottom() {
                 break;
             }
-            let card_rect = Rect::from_min_size(pos, Vec2::new(222.0, 116.0));
+            let card_rect = Rect::from_min_size(pos, Vec2::new(222.0, 150.0));
             let response = ui.interact(
                 card_rect,
                 Id::new(("member-card", card.id.as_str())),
@@ -971,6 +973,35 @@ impl App {
                 if mic_response.clicked() {
                     self.toggle_member_mute(&card.id);
                 }
+                // 卡片底部：该成员的单独音量滑条（持久化，重启/重新进频道仍生效）
+                let volume = self
+                    .settings
+                    .member_volumes
+                    .get(&card.id)
+                    .copied()
+                    .unwrap_or(1.0);
+                let mut next_volume = volume;
+                let slider_rect = Rect::from_min_max(
+                    Pos2::new(card_rect.left() + 16.0, card_rect.bottom() - 34.0),
+                    Pos2::new(card_rect.right() - 52.0, card_rect.bottom() - 14.0),
+                );
+                painter.text(
+                    Pos2::new(card_rect.left() + 16.0, card_rect.bottom() - 42.0),
+                    Align2::LEFT_CENTER,
+                    format!("音量 {:.0}%", volume * 100.0),
+                    FontId::proportional(9.5),
+                    theme::TEXT_DIM,
+                );
+                let slider_response = ui.put(
+                    slider_rect,
+                    egui::Slider::new(&mut next_volume, 0.0..=2.0).show_value(false),
+                );
+                if slider_response.changed() {
+                    pending_volumes.push((card.id.clone(), next_volume));
+                }
+                if slider_response.drag_stopped() || slider_response.lost_focus() {
+                    save_volume = true;
+                }
             }
             if !card.is_self && response.secondary_clicked() {
                 menu = Some((
@@ -979,6 +1010,16 @@ impl App {
                         .unwrap_or_else(|| card_rect.center()),
                 ));
             }
+        }
+        for (id, volume) in pending_volumes {
+            let volume = volume.clamp(0.0, 2.0);
+            self.settings.member_volumes.insert(id.clone(), volume);
+            if let Some(media) = &self.media {
+                media.set_peer_gain(id, volume);
+            }
+        }
+        if save_volume {
+            self.save_settings();
         }
         if let Some(value) = menu {
             self.member_menu = Some(value);
@@ -1033,9 +1074,81 @@ impl App {
         } else {
             None
         };
+        // 右下角：音量均衡开关
+        let equalize_on = self.settings.volume_equalize;
+        let pill = Rect::from_min_size(
+            Pos2::new(bar.right() - 132.0, bar.center().y - 13.0),
+            Vec2::new(108.0, 26.0),
+        );
+        let pill_response = ui.interact(pill, Id::new("volume-equalize"), Sense::click());
+        painter.rect_filled(
+            pill,
+            CornerRadius::same(13),
+            if equalize_on {
+                theme::ACCENT_SOFT
+            } else {
+                Color32::from_rgba_unmultiplied(255, 255, 255, 10)
+            },
+        );
+        painter.rect_stroke(
+            pill,
+            CornerRadius::same(13),
+            Stroke::new(
+                1.0,
+                if equalize_on {
+                    Color32::from_rgba_unmultiplied(111, 140, 255, 160)
+                } else {
+                    Color32::from_rgba_unmultiplied(255, 255, 255, 22)
+                },
+            ),
+            egui::StrokeKind::Inside,
+        );
+        let knob_x = if equalize_on {
+            pill.right() - 15.0
+        } else {
+            pill.left() + 15.0
+        };
+        painter.circle_filled(
+            Pos2::new(knob_x, pill.center().y),
+            5.0,
+            if equalize_on {
+                Color32::WHITE
+            } else {
+                theme::TEXT_DIM
+            },
+        );
+        painter.text(
+            Pos2::new(pill.center().x + 2.0, pill.center().y),
+            Align2::CENTER_CENTER,
+            "音量均衡",
+            FontId::proportional(10.5),
+            if equalize_on {
+                Color32::WHITE
+            } else {
+                theme::TEXT_DIM
+            },
+        );
+        let pill_response = pill_response.on_hover_text(if equalize_on {
+            "已开启：自动把各成员音量拉到接近一致，点击关闭"
+        } else {
+            "开启后自动把各成员音量拉到接近一致"
+        });
+        if pill_response.clicked() {
+            let next = !equalize_on;
+            self.settings.volume_equalize = next;
+            if let Some(media) = &self.media {
+                media.set_equalize(next);
+            }
+            self.save_settings();
+            self.toast(if next {
+                "音量均衡已开启"
+            } else {
+                "音量均衡已关闭"
+            });
+        }
         if let Some((label, color)) = right {
             painter.text(
-                Pos2::new(bar.right() - 24.0, bar.center().y),
+                Pos2::new(pill.left() - 16.0, bar.center().y),
                 Align2::RIGHT_CENTER,
                 label,
                 FontId::proportional(10.5),

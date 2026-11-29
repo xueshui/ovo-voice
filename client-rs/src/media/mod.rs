@@ -79,6 +79,8 @@ pub struct MediaConfig {
     pub deafened: bool,
     pub mic_volume: f32,
     pub playback_volume: f32,
+    /// 音量均衡开关
+    pub equalize: bool,
     /// 自测：用 WAV 文件代替麦克风采集
     pub input_wav: Option<String>,
     /// 自测：把解码后写入播放队列的音频另存为 WAV，作为“确实出声”的证据
@@ -102,6 +104,7 @@ impl MediaConfig {
             deafened: false,
             mic_volume: settings.mic_volume,
             playback_volume: settings.playback_volume,
+            equalize: settings.volume_equalize,
             input_wav: None,
             record_output: None,
         }
@@ -118,6 +121,10 @@ pub enum MediaCmd {
     SetHighFidelity(bool),
     SetDevices(String, String),
     SetVolume { mic: f32, playback: f32 },
+    /// 设置某个成员的单独播放音量
+    SetPeerGain(String, f32),
+    /// 开关音量均衡
+    SetEqualize(bool),
     Stop,
 }
 
@@ -153,6 +160,14 @@ impl MediaHandle {
     }
     pub fn set_volume(&self, mic: f32, playback: f32) {
         let _ = self.tx.send(MediaCmd::SetVolume { mic, playback });
+    }
+    /// 设置成员单独音量（0.0 ~ 2.0）
+    pub fn set_peer_gain(&self, peer: String, gain: f32) {
+        let _ = self.tx.send(MediaCmd::SetPeerGain(peer, gain));
+    }
+    /// 开关音量均衡
+    pub fn set_equalize(&self, enabled: bool) {
+        let _ = self.tx.send(MediaCmd::SetEqualize(enabled));
     }
     pub fn stop(&self) {
         self.stop.store(true, Ordering::Relaxed);

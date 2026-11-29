@@ -600,6 +600,13 @@ impl App {
             Ok(handle) => {
                 self.media = Some(handle);
                 self.media_info = "媒体已启动".to_string();
+                // 恢复各成员的单独音量与音量均衡开关
+                if let Some(media) = &self.media {
+                    for (member, volume) in &self.settings.member_volumes {
+                        media.set_peer_gain(member.clone(), *volume);
+                    }
+                    media.set_equalize(self.settings.volume_equalize);
+                }
                 for (from, data) in self.pending_signals.drain(..) {
                     if let Some(media) = &self.media {
                         media.signal(from, data);

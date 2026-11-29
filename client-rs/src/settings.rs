@@ -47,6 +47,12 @@ pub struct Settings {
     /// 播放（输出）音量（0.0 ~ 2.0，1.0 为原始音量）
     #[serde(default = "default_volume")]
     pub playback_volume: f32,
+    /// 成员单独音量（成员 ID → 0.0 ~ 2.0）
+    #[serde(default)]
+    pub member_volumes: HashMap<String, f32>,
+    /// 音量均衡：开启后自动把各成员音量拉到接近一致
+    #[serde(default)]
+    pub volume_equalize: bool,
 
     pub last_guild_id: String,
     pub guild_order: Vec<String>,
@@ -88,6 +94,8 @@ impl Default for Settings {
             playback_buffer_ms: 60,
             mic_volume: 1.0,
             playback_volume: 1.0,
+            member_volumes: HashMap::new(),
+            volume_equalize: false,
             last_guild_id: String::new(),
             guild_order: Vec::new(),
             sound_mic_mute: true,
@@ -221,6 +229,12 @@ impl Settings {
         }
         self.mic_volume = self.mic_volume.clamp(0.0, 2.0);
         self.playback_volume = self.playback_volume.clamp(0.0, 2.0);
+        // 成员音量：过滤非法值并限制到 0~2
+        self.member_volumes
+            .retain(|id, volume| !id.is_empty() && volume.is_finite());
+        for volume in self.member_volumes.values_mut() {
+            *volume = volume.clamp(0.0, 2.0);
+        }
     }
 
     pub fn save(&self) {
