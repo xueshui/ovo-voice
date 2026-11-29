@@ -3,7 +3,8 @@
 适用：Windows Server 2022 Datacenter 中文版 x64，服务端包含信令、STUN/TURN 与管理后台（不再提供官网与下载按钮页面）。
 
 - 对外端口：默认示例 **TCP 81**（HTTP / WebSocket / 管理后台）、**UDP 3478 与 TCP 3478**（STUN/TURN）、**UDP 40000-40100**（TURN 中继端口范围）；这些端口都能在 `ovo.json` 中修改，改后防火墙、安全组与访问地址需同步替换
-- 客户端连接：客户端内置默认地址，也可在「设置 → 系统 → 服务器地址」直接填 `服务器IP:<httpAddr端口>`（IPv6 用方括号，示例 81），会自动补全 `ws://` 与 `/ws`；也接受完整的 `ws://…/ws` 或 `http://…` 写法；连接失败时客户端会弹窗要求填写
+- 客户端连接：客户端内置默认地址，也可在登录页右下角的齿轮「服务器设置」，或「设置 → 系统 → 服务器地址」直接填 `服务器IP:<httpAddr端口>`（IPv6 用方括号，示例 81），会自动补全 `ws://` 与 `/ws`；也接受完整的 `ws://…/ws` 或 `http://…` 写法；留空则使用内置服务器；连接失败时客户端会弹窗要求填写
+- 纯局域网部署：请优先参考 `DEPLOY-LAN.md`，把 `ovo.json` 的 `lanMode` 设为 `true`，无需公网 IP、端口映射或 STUN 探测
 - 端口下发：TURN 的 UDP/TCP 端口与中继范围由服务端通过 `GET /api/runtime` 下发，客户端只需填写 WebSocket 地址，改 TURN 端口后两端都不用改
 - 管理后台：`http://[IPv6地址]:<httpAddr端口>/admin/`（示例 81），需在浏览器手动输入完整路径
 - 根路径 `/` 不再自动跳转管理页；后台路由默认 `/admin`，可在 `ovo.json` 的 `admin.path` 或后台概览页修改
@@ -15,7 +16,7 @@
 1. 新建目录 `C:\OVO`。
 2. 从 [服务端下载页](https://silver.yukaidi.com/s/V79Ohl) 获取 [ovo-server.exe](https://silver.yukaidi.com/s/V79Ohl)、[ovo.example.json](https://silver.yukaidi.com/s/V79Ohl) 与 [SHA256SUMS.txt](https://silver.yukaidi.com/s/V79Ohl)。
 3. 复制示例配置：`copy C:\OVO\ovo.example.json C:\OVO\ovo.json`。
-4. Windows 客户端：从 [客户端下载页](https://silver.yukaidi.com/s/Jg7wtz) 获取 [ovo-client.exe](https://silver.yukaidi.com/s/Jg7wtz)（单文件、免安装）。客户端内置默认服务器地址，也可在「设置 → 系统 → 服务器地址」手动修改，或在连接失败弹窗中填写。
+4. Windows 客户端：从 [客户端下载页](https://silver.yukaidi.com/s/Jg7wtz) 获取 [ovo-client.exe](https://silver.yukaidi.com/s/Jg7wtz)（单文件、免安装）。客户端内置默认服务器地址，也可在登录页右下角的齿轮或「设置 → 系统 → 服务器地址」手动修改，或在连接失败弹窗中填写。
    > 安卓端已停止维护，本部署文档与本次 IPv6 适配只覆盖 Windows 客户端与服务端。
 5. 用记事本编辑 `C:\OVO\ovo.json`，至少修改：
 
@@ -128,7 +129,7 @@ Test-NetConnection 127.0.0.1 -Port 81
 
 - `/healthz` 返回 `{"status":"ok",...}`；两条都能通说明 IPv4/IPv6 双栈监听正常（`[::1]` 不通时检查系统是否启用 IPv6）。
 - 浏览器打开 `http://服务器IP:<httpAddr端口>/admin/`（IPv6：`http://[IPv6地址]:<httpAddr端口>/admin/`，示例 81），用默认账号登录并改密。
-- Windows 客户端在「设置 → 系统 → 服务器地址」直接填 `[IPv6]:<httpAddr端口>`（方括号必填，或使用内置默认地址）；TURN 端口由服务端下发，客户端无需配置。
+- Windows 客户端在登录页右下角的齿轮或「设置 → 系统 → 服务器地址」直接填 `[IPv6]:<httpAddr端口>`（方括号必填，或使用内置默认地址）；TURN 端口由服务端下发，客户端无需配置。
 - 语音跨公网需要 TURN：确认 `publicIp` 正确，且 UDP/TCP 3478、UDP 40000-40100 已放行。
 - 启动日志应出现：`STUN/TURN 已启动 ... relayPorts=40000-40100`。
 
