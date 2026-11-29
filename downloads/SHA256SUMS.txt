@@ -1,0 +1,4 @@
+de750e33688f72babbc745e296a20565d37ded33c44810b5571c71f18c57f28c  ovo-client.exe
+bad521b2d249e94ecd92119d452a36dcc6631afb87be3ca2649d48e1fe0e88a2  ovo-server-linux-amd64
+8f8ed41ab673a39b2d9e7bcb105e8aac3c5fa6c0c24c2a5bd3c2de46476f05fe  ovo-server-linux-arm64
+f694701f3aa1de0a97bc4e83981fc676a1becccd5de930c20eca55696318a5eb  ovo-server-windows-amd64.exe
