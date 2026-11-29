@@ -4,7 +4,7 @@
 
 > 端口由服务端 `ovo.json` 决定，并通过 `GET /api/runtime` 自动下发给客户端（TURN UDP/TCP 端口、中继端口范围、IPv4/IPv6 支持与自动探测到的 IPv6 公网地址）。客户端无需写死端口，改端口后只需放行对应端口即可。下文出现的 3478、40000-40100 均为默认示例。
 
-> Windows Server 2022 部署请见 `docs/DEPLOY-WINDOWS.md`；服务端只包含信令、STUN/TURN 与管理后台，不再提供官网与下载按钮页面。
+> Windows Server 2022 部署请见 `docs/DEPLOY-WINDOWS.md`；纯局域网部署请见 `docs/DEPLOY-LAN.md`（`lanMode: true`）。服务端只包含信令、STUN/TURN 与管理后台，不再提供官网与下载按钮页面。
 
 服务端全部配置来自**程序同目录的 `ovo.json`**，启动时不再读取任何命令行参数。
 
@@ -40,6 +40,7 @@
 {
   "httpAddr": ":81",
   "dataDir": "data",
+  "lanMode": false,
   "publicIp": "",
   "turn": {
     "udpAddr": ":3478",
@@ -69,6 +70,7 @@
 |---|---|
 | `httpAddr` | 信令 HTTP / WebSocket 监听地址，`:81` 表示所有网卡 81；宝塔反代时建议 `127.0.0.1:81` |
 | `dataDir` | 数据目录（管理后台配置、自定义头图）；相对路径基于可执行文件目录 |
+| `lanMode` | 内网（局域网）模式，默认 `false`。设为 `true` 时不做公网地址与 STUN 探测，直接把本机局域网地址与监听端口下发给客户端，用于信令、打洞与 TURN 中继；适合纯内网 / 家庭局域网部署。详见下方说明 |
 | `publicIp` | 服务器公网 IP，用于下发 STUN/TURN 地址；留空自动探测公网 IPv4 与 IPv6（即使只填 IPv4，探测到的 IPv6 也会一并下发）；也支持手动填写 IPv4、IPv6（带不带方括号均可），双栈可写 `"203.0.113.10, 2001:db8::1"` |
 | `turn.udpAddr` / `turn.tcpAddr` | STUN/TURN 本地监听地址，默认 `:3478` |
 | `turn.port` | 下发给客户端的 TURN 端口；与监听端口不同时用于 NAT 端口映射 |
@@ -81,6 +83,21 @@
 | `proxy.allowedOrigins` | WebSocket Origin 白名单，逗号分隔；留空不校验 |
 | `admin.path` | 管理页路由前缀，默认 `/admin`；也可登录后台在概览页修改，修改后写回 `ovo.json` |
 | `admin.username` | 首次启动创建的管理员用户名（示例 `iqovocn`）；默认密码 = 该用户名 + `123456` |
+
+### 内网（局域网）模式
+
+把 `lanMode` 设为 `true` 后重启服务端即可：
+
+```json
+{ "httpAddr": ":81", "lanMode": true, "publicIp": "" }
+```
+
+- 服务端不再请求公网 STUN、也不探测公网 IP，直接把本机局域网地址（有 IPv6 时一并下发）与本机监听端口下发给客户端
+- 信令、P2P 打洞、TURN 中继都使用这套局域网地址；`turn.port` 仍是客户端看到的 TURN 端口，`turn.udpAddr`/`tcpAddr` 是实际监听端口
+- `publicIp` 在该模式下被忽略（即使原来配置了公网地址，也只用局域网地址）
+- 客户端登录页右下角齿轮或「设置 → 系统 → 服务器地址」直接填 `192.168.1.10:81`、`192.168.1.10:81/ws` 或 `http://192.168.1.10:81/` 都能连上（无需 `ws://` 前缀）
+- 局域网内其他设备需能访问 81 与 TURN 端口，Windows 请在防火墙放行对应入站规则
+- 关闭 `lanMode`（`false`）即恢复公网行为
 
 ## 3. 网站与反向代理（面板操作）
 

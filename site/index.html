@@ -386,7 +386,7 @@
               </li>
               <li>
                 <b>公网地址可留空</b>
-                <p><code style="font-family:var(--mono)">publicIp</code> 留空时，服务端会自动探测本机出口的公网 IPv4 / IPv6 并下发；有固定公网地址时再手动填写，双栈用英文逗号分隔。</p>
+                <p><code style="font-family:var(--mono)">publicIp</code> 留空时，服务端会自动探测本机出口的公网 IPv4 / IPv6 并下发；有固定公网地址时再手动填写，双栈用英文逗号分隔。纯局域网使用把 <code style="font-family:var(--mono)">lanMode</code> 设为 <code style="font-family:var(--mono)">true</code>，不需要公网 IP 与端口映射。</p>
               </li>
               <li>
                 <b>启动并放行端口</b>
@@ -406,6 +406,10 @@
               <a class="btn btn-ghost btn-sm" href="docs/view.html?file=DEPLOY-BAOTA.md">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
                 宝塔 / Linux 部署文档
+              </a>
+              <a class="btn btn-ghost btn-sm" href="docs/view.html?file=DEPLOY-LAN.md">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
+                内网部署文档
               </a>
             </div>
           </div>
