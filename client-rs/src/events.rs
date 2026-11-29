@@ -5,7 +5,7 @@ use serde_json::Value;
 pub enum AppEvent {
     SignalConnected,
     SignalMessage(crate::protocol::Incoming),
-    SignalDisconnected(String),
+    SignalDisconnected { generation: u64, reason: String },
     Media(crate::media::MediaEvent),
     ImageReady { key: String, data: Vec<u8> },
     UploadDone { ok: bool, message: String },

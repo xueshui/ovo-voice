@@ -10,6 +10,7 @@ use crate::app::{App, AuthMode, OverlayData};
 use crate::events::{AppEvent, UiAction};
 use crate::images::{ImageJob, ImageStore};
 use crate::theme;
+use crate::ui_main::draw_gear;
 
 impl App {
     pub fn request_close(&mut self, ctx: &egui::Context) {
@@ -480,10 +481,16 @@ impl App {
                 ui.add_space(18.0);
                 if ui.add(theme::ghost_button("取消")).clicked() {
                     if let Some(sig) = self.sig.take() {
+                        // 主动取消：代次自增，丢弃这条连接的断开事件
+                        self.sig_generation += 1;
                         sig.close();
                     }
                     self.connecting = false;
                     self.auth.busy = false;
+                    self.stop_media();
+                    self.session.connected = false;
+                    self.session.authenticated = false;
+                    self.session.status = "未连接".to_string();
                 }
             });
             return;
@@ -536,6 +543,27 @@ impl App {
                     .color(Color32::from_rgb(110, 113, 126)),
             );
         });
+
+        // 右下角设置入口：直接编辑自建服务器地址
+        let gear_rect = Rect::from_center_size(
+            Pos2::new(card_rect.right() - 30.0, card_rect.bottom() - 30.0),
+            Vec2::splat(30.0),
+        );
+        let gear = ui
+            .interact(gear_rect, Id::new("login-server-settings"), Sense::click())
+            .on_hover_text("服务器设置");
+        let painter = ui.painter().with_clip_rect(card_rect);
+        if gear.hovered() {
+            painter.rect_filled(
+                gear_rect,
+                CornerRadius::same(9),
+                Color32::from_rgba_unmultiplied(255, 255, 255, 14),
+            );
+        }
+        draw_gear(&painter, gear_rect.center(), theme::TEXT_DIM);
+        if gear.clicked() {
+            self.server_dialog = Some((self.settings.custom_server_url.clone(), String::new()));
+        }
     }
 
     /// 注册页头像选择行：圆形预览 + 选择/移除按钮

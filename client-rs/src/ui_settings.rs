@@ -616,53 +616,6 @@ impl App {
                     .color(theme::TEXT_DIM),
             );
         }
-        ui.add_space(14.0);
-        ui.label(
-            RichText::new("服务端运行参数（连接后自动获取，无需手动配置端口）")
-                .size(12.0)
-                .color(theme::TEXT),
-        );
-        ui.add_space(4.0);
-        match &self.session.runtime {
-            Some(runtime) => {
-                info_row(ui, "TURN UDP", &format!("{}", runtime.turn.udp_port));
-                info_row(ui, "TURN TCP", &format!("{}", runtime.turn.tcp_port));
-                info_row(
-                    ui,
-                    "中继端口",
-                    if runtime.turn.relay_port_range.is_empty() {
-                        "由系统分配"
-                    } else {
-                        runtime.turn.relay_port_range.as_str()
-                    },
-                );
-                info_row(
-                    ui,
-                    "IPv4",
-                    if runtime.ipv4.supported {
-                        runtime.ipv4.address.as_str()
-                    } else {
-                        "不支持"
-                    },
-                );
-                info_row(
-                    ui,
-                    "IPv6",
-                    if runtime.ipv6.supported && !runtime.ipv6.address.is_empty() {
-                        runtime.ipv6.address.as_str()
-                    } else {
-                        "不支持"
-                    },
-                );
-            }
-            None => {
-                ui.label(
-                    RichText::new("连接服务器后自动获取")
-                        .size(10.5)
-                        .color(theme::TEXT_DIM),
-                );
-            }
-        }
         ui.add_space(10.0);
         let mut auto_start = self.settings.auto_start;
         if toggle(ui, "开机自动启动", "登录 Windows 后自动运行 OVO", &mut auto_start) {

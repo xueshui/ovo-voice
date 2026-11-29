@@ -20,7 +20,7 @@ impl App {
     }
 
     fn dialog_server_address(&mut self, ctx: &egui::Context) {
-        let Some((mut input, mut error)) = self.server_dialog.take() else {
+        let Some((mut input, error)) = self.server_dialog.take() else {
             return;
         };
         let mut submit = false;
@@ -33,21 +33,24 @@ impl App {
             .show(ctx, |ui| {
                 ui.set_width(400.0);
                 ui.label(
-                    RichText::new("服务器连接失败，请输入你的服务器地址")
+                    RichText::new("服务器地址")
                         .size(14.0)
                         .strong()
                         .color(theme::TEXT),
                 );
+                ui.add_space(4.0);
+                ui.label(
+                    RichText::new("留空使用内置服务器，或填写你的自建服务器地址。")
+                        .size(11.5)
+                        .color(theme::TEXT_DIM),
+                );
                 ui.add_space(10.0);
                 let field = ui.add(
                     egui::TextEdit::singleline(&mut input)
-                        .hint_text("ws://主机:端口/ws")
+                        .hint_text("ws://主机:端口/ws（留空使用内置服务器）")
                         .desired_width(f32::INFINITY),
                 );
-                if field.has_focus()
-                    && !input.trim().is_empty()
-                    && ui.input(|i| i.key_pressed(egui::Key::Enter))
-                {
+                if field.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                     submit = true;
                 }
                 if !error.is_empty() {
@@ -70,16 +73,16 @@ impl App {
             return;
         }
         match crate::settings::Settings::normalize_server_input(&input) {
-            Ok(value) if !value.is_empty() => {
+            Ok(value) => {
                 self.settings.custom_server_url = value;
                 self.settings.apply_server();
                 self.save_settings();
-                self.server_notice = "已保存，正在重连…".to_string();
                 self.restart_connection();
-            }
-            Ok(_) => {
-                error = "请输入服务器地址".to_string();
-                self.server_dialog = Some((input, error));
+                self.toast(if self.settings.custom_server_url.is_empty() {
+                    "已恢复内置服务器"
+                } else {
+                    "服务器地址已保存"
+                });
             }
             Err(err) => {
                 self.server_dialog = Some((input, err));

@@ -44,12 +44,17 @@ type Config struct {
 	AdminPath      string
 	// IPv6Public 是服务端自动探测到的公网 IPv6 地址（即使 publicIp 只配置了 IPv4 也会探测）
 	IPv6Public string
+	// LanMode 为 true 时启用内网（局域网）模式：不探测公网地址与 STUN，
+	// 直接向客户端下发局域网地址与本机监听端口。
+	LanMode bool
 }
 
 // fileConfig 与 ovo.json 的字段一一对应，便于运维直接编辑。
 type fileConfig struct {
 	HTTPAddr string `json:"httpAddr"`
 	DataDir  string `json:"dataDir"`
+	// LanMode 打开后为内网（局域网）版本：跳过公网/STUN 探测，下发局域网地址
+	LanMode  bool   `json:"lanMode"`
 	PublicIP string `json:"publicIp"`
 	Turn     struct {
 		UDPAddr        string `json:"udpAddr"`
@@ -126,6 +131,7 @@ func Load() (Config, error) {
 		TrustProxy: file.Proxy.TrustProxy,
 		AdminUser:  orDefault(strings.TrimSpace(file.Admin.Username), "iqovocn"),
 		AdminPath:  normalizeAdminPath(file.Admin.Path),
+		LanMode:    file.LanMode,
 	}
 	relayMin, relayMax, parseErr := parseRelayPortRange(file.Turn.RelayPortRange)
 	if parseErr != nil {
@@ -159,31 +165,43 @@ func Load() (Config, error) {
 		cfg.Secret = randomSecret()
 		slog.Warn("turn.secret 为空，已生成临时密钥；重启后 TURN 凭证会变化，建议写入配置", "path", path)
 	}
-	if cfg.PublicIPs == nil {
-		// 未配置 publicIp 时优先通过公网 STUN 自动探测出口地址
-		if detected := detectPublicIPs(); len(detected) > 0 {
-			cfg.PublicIPs = detected
-			slog.Info("publicIp 未配置，已自动探测公网地址", "publicIp", strings.Join(detected, ","))
-		}
-	}
-	if cfg.PublicIPs == nil {
+	if cfg.LanMode {
+		// 内网（局域网）模式：不做公网地址与 STUN 探测，忽略已配置的 publicIp，
+		// 直接把局域网地址与本机监听端口下发给客户端（信令 / 打洞 / TURN 中继共用）。
 		cfg.PublicIPs = detectLocalIPs()
-	}
-	if len(cfg.PublicIPs) == 0 {
-		slog.Warn("publicIp 为空且无法探测本机地址，回退 127.0.0.1；公网部署请填写公网 IPv4 或 IPv6 地址")
-		cfg.PublicIPs = []string{"127.0.0.1"}
-	}
-	// IPv6 地址单独探测：IPv4 部署也要把自动探测到的 IPv6 公网地址下发给客户端用于打洞
-	cfg.IPv6Public = detectIPv6Public(cfg.PublicIPs)
-	if cfg.IPv6Public == "" {
-		cfg.IPv6Public = stunPublicIP("udp6", "")
+		if len(cfg.PublicIPs) == 0 {
+			cfg.PublicIPs = []string{"127.0.0.1"}
+		}
+		cfg.IPv6Public = detectIPv6Public(cfg.PublicIPs)
+		slog.Info("内网（局域网）模式已启用：不探测公网地址，直接下发局域网地址",
+			"lanIp", strings.Join(cfg.PublicIPs, ","), "ipv6", cfg.IPv6Public)
+	} else {
+		if cfg.PublicIPs == nil {
+			// 未配置 publicIp 时优先通过公网 STUN 自动探测出口地址
+			if detected := detectPublicIPs(); len(detected) > 0 {
+				cfg.PublicIPs = detected
+				slog.Info("publicIp 未配置，已自动探测公网地址", "publicIp", strings.Join(detected, ","))
+			}
+		}
+		if cfg.PublicIPs == nil {
+			cfg.PublicIPs = detectLocalIPs()
+		}
+		if len(cfg.PublicIPs) == 0 {
+			slog.Warn("publicIp 为空且无法探测本机地址，回退 127.0.0.1；公网部署请填写公网 IPv4 或 IPv6 地址")
+			cfg.PublicIPs = []string{"127.0.0.1"}
+		}
+		// IPv6 地址单独探测：IPv4 部署也要把自动探测到的 IPv6 公网地址下发给客户端用于打洞
+		cfg.IPv6Public = detectIPv6Public(cfg.PublicIPs)
+		if cfg.IPv6Public == "" {
+			cfg.IPv6Public = stunPublicIP("udp6", "")
+		}
 	}
 
 	slog.Info("已加载配置", "path", path, "http", cfg.HTTPAddr, "data", cfg.DataDir,
 		"turnUDP", cfg.TurnUDP, "turnTCP", cfg.TurnTCP,
 		"turnUDPPort", cfg.TurnUDPPort, "turnTCPPort", cfg.TurnTCPPort,
 		"relayPorts", relayPortRangeText(cfg.RelayPortMin, cfg.RelayPortMax),
-		"publicIp", strings.Join(cfg.PublicIPs, ","), "ipv6", cfg.IPv6Public)
+		"publicIp", strings.Join(cfg.PublicIPs, ","), "ipv6", cfg.IPv6Public, "lanMode", cfg.LanMode)
 	return cfg, nil
 }
 
@@ -192,6 +210,7 @@ func defaultFileConfig() fileConfig {
 	var file fileConfig
 	file.HTTPAddr = ":8126"
 	file.DataDir = "data"
+	file.LanMode = false
 	file.PublicIP = ""
 	file.Turn.UDPAddr = ":3478"
 	file.Turn.TCPAddr = ":3478"

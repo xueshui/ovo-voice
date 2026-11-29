@@ -64,6 +64,7 @@ fn parse_ws_url(raw: &str) -> Result<(String, u16, String), String> {
 pub fn spawn(
     url: String,
     initial: Option<Value>,
+    generation: u64,
     ev: Sender<AppEvent>,
 ) -> SignalingHandle {
     let (tx, rx) = unbounded::<Value>();
@@ -74,7 +75,7 @@ pub fn spawn(
         .spawn(move || {
             let reason = run(&url, initial, &rx, &ev, &closed_thread);
             closed_thread.store(true, Ordering::Relaxed);
-            let _ = ev.send(AppEvent::SignalDisconnected(reason));
+            let _ = ev.send(AppEvent::SignalDisconnected { generation, reason });
         })
         .ok();
     SignalingHandle { tx, closed }

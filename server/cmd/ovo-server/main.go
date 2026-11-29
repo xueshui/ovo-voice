@@ -94,7 +94,7 @@ func main() {
 	ossignal.Notify(shutdown, os.Interrupt, syscall.SIGTERM)
 
 	go func() {
-		slog.Info("OVO 信令服务器已启动", "addr", listener.Addr().String(), "ws", "/ws", "admin", cfg.AdminPath+"/", "publicIp", cfg.PublicIPs, "trustProxy", cfg.TrustProxy)
+		slog.Info("OVO 信令服务器已启动", "addr", listener.Addr().String(), "ws", "/ws", "admin", cfg.AdminPath+"/", "publicIp", cfg.PublicIPs, "lanMode", cfg.LanMode, "trustProxy", cfg.TrustProxy)
 		if err := httpSrv.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			slog.Error("HTTP 服务异常退出", "err", err)
 			shutdown <- os.Interrupt

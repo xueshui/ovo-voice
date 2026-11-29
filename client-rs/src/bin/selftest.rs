@@ -38,7 +38,7 @@ struct Ctx {
 impl Ctx {
     fn connect(url: &str) -> Self {
         let (ev_tx, ev_rx) = unbounded();
-        let sig = signaling::spawn(url.to_string(), None, ev_tx.clone());
+        let sig = signaling::spawn(url.to_string(), None, 0, ev_tx.clone());
         let mut session = Session::default();
         session.server_url = url.to_string();
         session.http_base = Session::http_base_of(url);
@@ -94,7 +94,7 @@ impl Ctx {
                     START.with(|start| start.elapsed().as_millis()),
                     message.kind
                 ),
-                AppEvent::SignalDisconnected(reason) => {
+                AppEvent::SignalDisconnected { reason, .. } => {
                     println!("[trace] disconnected {reason}")
                 }
                 AppEvent::Media(_) => {}
@@ -138,7 +138,7 @@ impl Ctx {
                     self.apply(effect);
                 }
             }
-            AppEvent::SignalDisconnected(reason) => {
+            AppEvent::SignalDisconnected { reason, .. } => {
                 println!("[warn] 信令断开：{reason}");
             }
             AppEvent::Media(event) => match event {

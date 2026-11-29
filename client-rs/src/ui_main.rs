@@ -1393,7 +1393,7 @@ impl App {
     }
 }
 
-fn draw_gear(painter: &egui::Painter, center: Pos2, color: Color32) {
+pub(crate) fn draw_gear(painter: &egui::Painter, center: Pos2, color: Color32) {
     painter.circle_stroke(center, 7.0, Stroke::new(1.5, color));
     painter.circle_filled(center, 2.4, color);
     for index in 0..8 {

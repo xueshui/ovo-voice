@@ -122,6 +122,10 @@ pub struct App {
     pub ev_tx: Sender<AppEvent>,
     pub ev_rx: Receiver<AppEvent>,
     pub sig: Option<SignalingHandle>,
+    /// 连接代次：每次新建连接自增，旧连接迟到的断开事件按代次丢弃
+    pub sig_generation: u64,
+    /// 本次连接开始时间，用于连接阶段超时兜底
+    pub connect_started: Instant,
     pub media: Option<MediaHandle>,
     pub pending_signals: Vec<(String, Value)>,
     pub images: Arc<Mutex<ImageStore>>,
@@ -132,8 +136,6 @@ pub struct App {
 
     pub auth: AuthForm,
     pub connecting: bool,
-    /// 切换服务器时等待旧连接断开后再重连
-    pub pending_reconnect: bool,
     pub auto_login_done: bool,
     pub toast: Option<(String, Instant)>,
     /// 自定义服务器地址保存时的提示
@@ -246,7 +248,8 @@ impl App {
             server_notice: String::new(),
             server_dialog: None,
             connecting: false,
-            pending_reconnect: false,
+            sig_generation: 0,
+            connect_started: Instant::now(),
             auto_login_done: false,
             toast: None,
             settings_open: false,
@@ -377,11 +380,6 @@ impl App {
                 self.settings.custom_server_url = value;
                 self.settings.apply_server();
                 self.save_settings();
-                self.server_notice = if self.settings.custom_server_url.is_empty() {
-                    "已恢复内置地址，正在重连…".to_string()
-                } else {
-                    "已保存，正在重连…".to_string()
-                };
                 self.restart_connection();
             }
             Err(err) => self.server_notice = err,
@@ -392,36 +390,52 @@ impl App {
         self.session.http_base = Session::http_base_of(&self.settings.server_url);
         self.session.server_url = self.settings.server_url.clone();
         self.auth.error.clear();
-        if self.sig.is_some() {
-            self.pending_reconnect = true;
-            if let Some(sig) = self.sig.take() {
-                sig.close();
-            }
-            self.stop_media();
-            self.connecting = false;
-            self.auth.busy = false;
-            self.session.connected = false;
-            self.session.authenticated = false;
-            self.session.status = "连接中".to_string();
+        self.connecting = false;
+        self.auth.busy = false;
+        self.stop_media();
+        self.session.connected = false;
+        self.session.authenticated = false;
+        self.session.status = "未连接".to_string();
+        self.server_notice = if self.resume_payload().is_some() {
+            "已保存，正在重连…".to_string()
         } else {
-            let initial = if self.session.token.is_empty() {
-                Value::Null
-            } else {
-                json!({ "type": "hello", "token": self.session.token })
-            };
+            "已保存，请登录".to_string()
+        };
+        // 只有存在登录令牌时才自动恢复会话；否则保持登录页，不建立空连接。
+        // 空连接无法认证，又会让登录按钮被 connect() 忽略，界面会永久停在“正在连接服务器…”。
+        if let Some(initial) = self.resume_payload() {
             self.connect(initial);
+        } else if let Some(sig) = self.sig.take() {
+            // 主动关闭旧连接：代次自增，避免其断开事件又弹出“服务器连接失败”窗口
+            self.sig_generation += 1;
+            sig.close();
+        }
+    }
+
+    /// 用保存的令牌构造恢复会话的首包；没有令牌时返回 None。
+    fn resume_payload(&self) -> Option<Value> {
+        let token = self.settings.account_token.trim();
+        if token.is_empty() {
+            None
+        } else {
+            Some(json!({ "type": "auth.token", "token": token }))
         }
     }
 
     pub fn connect(&mut self, initial: Value) {
-        if self.sig.is_some() {
-            return;
-        }
         if !self.settings.server_url.starts_with("ws://") {
             self.auth.error = "仅支持 ws:// 服务器地址".to_string();
             return;
         }
+        // 旧连接（切换服务器或上次残留）先关闭；代次自增后其断开事件会被忽略。
+        if let Some(old) = self.sig.take() {
+            old.close();
+            self.stop_media();
+            self.session.connected = false;
+            self.session.authenticated = false;
+        }
         self.connecting = true;
+        self.connect_started = Instant::now();
         self.auth.busy = true;
         self.auth.error.clear();
         // 先向服务端获取运行参数（TURN 端口、中继端口范围、IPv6 公网地址），
@@ -439,9 +453,11 @@ impl App {
                 let _ = tx.send(AppEvent::RuntimeLoaded(result));
             });
         }
+        self.sig_generation += 1;
         self.sig = Some(signaling::spawn(
             self.settings.server_url.clone(),
             Some(initial),
+            self.sig_generation,
             self.ev_tx.clone(),
         ));
     }
@@ -510,6 +526,7 @@ impl App {
     pub fn logout(&mut self, disconnect: bool) {
         self.send(json!({"type": "logout"}));
         if let Some(sig) = self.sig.take() {
+            self.sig_generation += 1;
             sig.close();
         }
         self.stop_media();
@@ -807,7 +824,9 @@ impl App {
             }
             "error" => {
                 let code = message.code.clone().unwrap_or_default();
-                if code == "auth_failed" || code == "auth_expired" {
+                // unknown_type 说明对端不是兼容的 OVO 服务端，这条连接无法完成认证
+                let auth_failure = code == "auth_failed" || code == "auth_expired";
+                if auth_failure || (code == "unknown_type" && self.connecting) {
                     self.pending_avatar_upload = None;
                     self.connecting = false;
                     self.auth.busy = false;
@@ -815,6 +834,7 @@ impl App {
                         .message
                         .clone()
                         .unwrap_or_else(|| "登录已过期".to_string());
+                    self.sig_generation += 1;
                     if let Some(sig) = self.sig.take() {
                         sig.close();
                     }
@@ -975,7 +995,11 @@ impl App {
                     self.session.status = "已连接，正在验证…".to_string();
                 }
                 AppEvent::SignalMessage(message) => self.on_message(ctx, message),
-                AppEvent::SignalDisconnected(reason) => {
+                AppEvent::SignalDisconnected { generation, reason } => {
+                    // 旧连接（已切换服务器或已重新登录）的迟到事件直接丢弃
+                    if generation != self.sig_generation {
+                        continue;
+                    }
                     let was_authenticated = self.session.authenticated;
                     self.connecting = false;
                     self.auth.busy = false;
@@ -984,25 +1008,15 @@ impl App {
                     self.session.authenticated = false;
                     self.stop_media();
                     self.session.status = "未连接".to_string();
-                    if self.pending_reconnect {
-                        self.pending_reconnect = false;
-                        let initial = if self.session.token.is_empty() {
-                            Value::Null
-                        } else {
-                            json!({ "type": "hello", "token": self.session.token })
-                        };
-                        self.connect(initial);
-                    } else {
-                        // 未登录状态下连接失败：弹出服务器地址输入框
-                        if !was_authenticated && self.server_dialog.is_none() {
-                            self.server_dialog = Some((
-                                self.settings.custom_server_url.clone(),
-                                String::new(),
-                            ));
-                        }
-                        if self.auth.error.is_empty() {
-                            self.auth.error = reason;
-                        }
+                    // 未登录状态下连接失败：弹出服务器地址输入框
+                    if !was_authenticated && self.server_dialog.is_none() {
+                        self.server_dialog = Some((
+                            self.settings.custom_server_url.clone(),
+                            String::new(),
+                        ));
+                    }
+                    if self.auth.error.is_empty() {
+                        self.auth.error = reason;
                     }
                 }
                 AppEvent::Media(event) => self.on_media(ctx, event),
@@ -1055,6 +1069,23 @@ impl App {
                 }
                 AppEvent::Tray(event) => self.on_tray(ctx, event),
                 AppEvent::Ui(action) => self.on_ui_action(ctx, action),
+            }
+        }
+        // 连接阶段兜底：认证请求发出后迟迟没有结果时复位状态，
+        // 避免界面永久停在“正在连接服务器…”且无法重新登录。
+        if self.connecting && self.connect_started.elapsed() > Duration::from_secs(20) {
+            self.connecting = false;
+            self.auth.busy = false;
+            self.sig_generation += 1;
+            if let Some(sig) = self.sig.take() {
+                sig.close();
+            }
+            self.stop_media();
+            self.session.connected = false;
+            self.session.authenticated = false;
+            self.session.status = "未连接".to_string();
+            if self.auth.error.is_empty() {
+                self.auth.error = "连接服务器超时，请检查服务器地址与网络后重试".to_string();
             }
         }
         if self.auto_login_done
